@@ -25,9 +25,9 @@ type Watcher interface {
 type TablebaseTerminatePolicy string
 
 const (
-	TablebaseNever TablebaseTerminatePolicy = ""
+	TablebaseNever    TablebaseTerminatePolicy = ""
 	TablebaseDrawOnly TablebaseTerminatePolicy = "draw_only"
-	TablebaseAlways TablebaseTerminatePolicy = "always"
+	TablebaseAlways   TablebaseTerminatePolicy = "always"
 )
 
 func (p TablebaseTerminatePolicy) String() string {

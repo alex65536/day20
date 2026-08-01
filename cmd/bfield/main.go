@@ -15,6 +15,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/alex65536/day20/internal/battle"
+	"github.com/alex65536/day20/internal/fathom"
 	"github.com/alex65536/day20/internal/field"
 	"github.com/alex65536/day20/internal/opening"
 	"github.com/alex65536/day20/internal/util/randutil"
@@ -29,20 +30,22 @@ var (
 )
 
 var (
-	aJobs              int
-	aPGNOut            string
-	aSGSOut            string
-	aGames             int
-	aFixedTimeMsec     int
-	aFixedTime         time.Duration
-	aControl           string
-	aFENBook           string
-	aPGNBook           string
-	aBuiltinBook       string
-	aScoreThreshold    int
-	aTimeMargin        time.Duration
-	aQuiet             bool
-	aNoFlushAfterWrite bool
+	aJobs               int
+	aPGNOut             string
+	aSGSOut             string
+	aGames              int
+	aFixedTimeMsec      int
+	aFixedTime          time.Duration
+	aControl            string
+	aFENBook            string
+	aPGNBook            string
+	aBuiltinBook        string
+	aScoreThreshold     int
+	aTimeMargin         time.Duration
+	aQuiet              bool
+	aNoFlushAfterWrite  bool
+	aTablebasePath      string
+	aTablebaseTerminate string
 )
 
 var cmd = cobra.Command{
@@ -100,6 +103,17 @@ Battlefield is a tool to run matches between chess engines.
 			o.Battle.TimeControl = maybe.Some(ctrl)
 		} else {
 			return fmt.Errorf("no time control specified (use -t, -T or -c flags)")
+		}
+
+		switch aTablebaseTerminate {
+		case "never":
+			o.Battle.TablebaseTerminate = battle.TablebaseNever
+		case "draw_only":
+			o.Battle.TablebaseTerminate = battle.TablebaseDrawOnly
+		case "always":
+			o.Battle.TablebaseTerminate = battle.TablebaseAlways
+		default:
+			return fmt.Errorf("unknown endgame tablebase termination policy: %q", aTablebaseTerminate)
 		}
 
 		var book opening.Book
@@ -163,6 +177,13 @@ Battlefield is a tool to run matches between chess engines.
 			}
 			defer f.Close()
 			sgsOut = f
+		}
+
+		if aTablebasePath != "" {
+			if err := fathom.Init(aTablebasePath); err != nil {
+				return fmt.Errorf("init tablebase: %w", err)
+			}
+			defer fathom.Free()
 		}
 
 		first, err := battle.NewEnginePool(ctx, slogx.DiscardLogger(), battle.EnginePoolOptions{
@@ -305,6 +326,14 @@ first, and 4 minutes per game for second.
 	cmd.Flags().BoolVarP(
 		&aNoFlushAfterWrite, "no-flush", "F", false,
 		"do not flush data into PGN or SGS file after each game",
+	)
+	cmd.Flags().StringVarP(
+		&aTablebasePath, "tablebase", "B", "",
+		"endgame tablebase path",
+	)
+	cmd.Flags().StringVarP(
+		&aTablebaseTerminate, "tablebase-terminate", "E", "never",
+		"endgame tablebase termination policy\n(available: \"never\", \"draw_only\", \"always\")",
 	)
 	if err := cmd.Execute(); err != nil {
 		os.Exit(1)
