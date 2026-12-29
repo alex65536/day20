@@ -94,6 +94,9 @@ rooms = 4
 # Replace YOUR_DOMAIN with the domain where you run the server.
 url = "https://YOUR_DOMAIN/api/room"
 token-file = "token.txt"
+# Paths to Syzygy endgame tablebases (optional). Different paths must be separated by ":" on
+# UNIX-like OSes and by ";" on Windows.
+tablebase-path = "/path/to/tablebase"
 
 [engines]
 # Create the directory `engines/` and place all the engines you want to use with Day20 there.
@@ -127,6 +130,7 @@ Others:
 * Chess pieces by [Colin M. L. Burnett](https://en.wikipedia.org/wiki/User:Cburnett) (GFDL, BSD or GPL)
 * [HTMX](https://github.com/bigskysoftware/htmx) and [extensions](https://github.com/bigskysoftware/htmx-extensions) (Zero-Clause BSD)
 * [jQuery](https://github.com/jquery/jquery) (required by Chessboard.js) (MIT License)
+* [Fathom](https://github.com/jdart1/Fathom) (for Syzygy endgame tablebases) (MIT License)
 
 ## Thanks to
 
