@@ -88,7 +88,7 @@ go install github.com/alex65536/day20/cmd/day20-room@latest
 
 Create configuration and place it into `day20.toml`.
 
-```
+```toml
 # Number of matches allowed to run in parallel. Should not exceed the number of CPU cores.
 rooms = 4
 # Replace YOUR_DOMAIN with the domain where you run the server.
